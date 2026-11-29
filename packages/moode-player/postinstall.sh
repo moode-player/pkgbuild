@@ -243,6 +243,14 @@ function on_install() {
     # From the root moode git repo find files to patch with sed:
     #  find . -name "*.sed*" |sort
 
+	#
+	# USER APPLICATIONS
+	#
+	
+	# /etc/default/mpd
+    # Uncomment # MPDCONF=/etc/mpd.conf
+    sed -i "s/^#[ ]MPDCONF/MPDCONF/" /etc/default/mpd
+
     # /etc/bluetooth/main.conf
     # Name = Moode Bluetooth
     # Class = 0x20041C
@@ -265,9 +273,116 @@ function on_install() {
         -e 's/[#]TemporaryTimeout[ ]=[ ].*/TemporaryTimeout = 90/' \
         /etc/bluetooth/main.conf
 
-    # /etc/default/mpd
-    # Uncomment # MPDCONF=/etc/mpd.conf
-    sed -i "s/^#[ ]MPDCONF/MPDCONF/" /etc/default/mpd
+	# /etc/shairport-sync.conf
+	# General
+	# interpolation = auto
+	# disable_synchronization = no
+	# disable_standby_mode = auto
+	# cover_art_cache_directory = /var/local/www/imagesw/airplay-covers
+	# Audio
+	# audio_backend_latency_offset_in_seconds = 0.0
+	# audio_backend_buffer_desired_length_in_seconds = 0.2
+	# output_rate = auto
+	# output_format = auto
+	# output_channels = auto
+	# eight_channel_mode = on
+	# six_channel_mode = on
+	# mixdown = auto
+	# output_channel_mapping = auto
+	# Session
+	# run_this_before_entering_active_state = /var/local/www/commandw/spspre.sh
+	# run_this_after_exiting_active_state = /var/local/www/commandw/spspost.sh
+	# active_state_timeout = 10.0
+	# wait_for_completion = yes
+	# allow_session_interruption = no
+	# session_timeout = 60
+	# ignore_volume_control = no
+	sed -i -e 's/\/\/.*\(service_type =\)/\1/' \
+		-e 's/\/\/.*\(interpolation =\)/\1/' \
+		-e 's/\/\/.*\(disable_synchronization =\)/\1/' \
+		-e 's/\/\/.*\(disable_standby_mode =\)/\1/' \
+		-e 's/\/\/.*\(cover_art_cache_directory\)[ ]=[ ]\".*\";[ ]\(.*\)/\1 = "\/var\/local\/www\/imagesw\/airplay-covers"; \2/' \
+		-e 's/\/\/.*\(audio_backend_latency_offset_in_seconds =\)/\1/' \
+		-e 's/\/\/.*\(audio_backend_buffer_desired_length_in_seconds =\)/\1/' \
+		-e '0,/output_rate =/s/\/\/.*\(output_rate =\)/\1/' \
+		-e '0,/output_format =/s/\/\/.*\(output_format =\)/\1/' \
+		-e '0,/output_channels =/s/\/\/.*\(output_channels =\)/\1/' \
+		-e 's/\/\/.*\(eight_channel_mode =\)/\1/' \
+		-e 's/\/\/.*\(six_channel_mode =\)/\1/' \
+		-e 's/\/\/.*\(mixdown =\)/\1/' \
+		-e 's/\/\/.*\(output_channel_mapping =\)/\1/' \
+		-e 's/\/\/.*\(run_this_before_entering_active_state\)[ ]=[ ]\".*\";[ ]\(.*\)/\1 = "\/var\/local\/www\/commandw\/spspre.sh"; \2/' \
+		-e 's/\/\/.*\(run_this_after_exiting_active_state\)[ ]=[ ]\".*\";[ ]\(.*\)/\1 = "\/var\/local\/www\/commandw\/spspost.sh"; \2/' \
+		-e 's/\/\/.*\(active_state_timeout =\)/\1/' \
+		-e 's/\/\/.*\(wait_for_completion\)[ ]=[ ].*;\(.*\)/\1 = "yes"\2/' \
+		-e 's/\/\/.*\(allow_session_interruption =\)/\1/' \
+		-e 's/\/\/.*\(session_timeout =\)/\1/' \
+		-e 's/\/\/.*\(ignore_volume_control =\)/\1/' \
+		/etc/shairport-sync.conf
+
+	# /etc/upmpdcli.conf
+    # friendlyname = Moode UPNP
+    # avfriendlyname = Moode UPNP
+    # upnpav = 1
+    # openhome = 0
+    # checkcontentformat = 1
+    # iconpath = /usr/share/upmpdcli/moode_audio.png
+    # ohproductroom = Moode UPNP
+    sed -i -e 's/[#]friendlyname[ ]=.*/friendlyname = Moode UPNP/' \
+        -e 's/[#]avfriendlyname[ ]=.*/avfriendlyname = Moode UPNP/' \
+        -e 's/[#]upnpav[ ]=.*/upnpav = 1/' \
+        -e 's/[#]openhome[ ]=.*/openhome = 0/' \
+        -e 's/[#]checkcontentformat[ ]=.*/checkcontentformat = 1/' \
+        -e 's/[#]iconpath[ ]=.*/iconpath = \/usr\/share\/upmpdcli\/moode_audio.png/' \
+        -e 's/[#]ohproductroom[ ]=.*/ohproductroom = Moode UPNP/' \
+        /etc/upmpdcli.conf
+
+	# /etc/minidlna.conf
+    # media_dir=A,/var/lib/mpd/music
+    # log_level=off
+    # friendly_name=Moode DLNA
+    # model_name=MiniDLNA
+    # inotify=no
+    # wide_links=yes
+    sed -i -e '/^media_dir=.*/s/media_dir=.*/media_dir=A,\/var\/lib\/mpd\/music/' \
+        -e 's/^[#]log_level=.*/log_level=off/' \
+        -e 's/^[#]friendly_name=.*/friendly_name=Moode DLNA/' \
+        -e 's/^[#]model_name=.*/model_name=MiniDLNA/' \
+        -e 's/^[#]inotify=yes/inotify=no/' \
+        -e 's/^[#]wide_links=no/wide_links=yes/' \
+        /etc/minidlna.conf
+
+	# /etc/peppymeter/config.txt
+	# framebuffer.device = /dev/fb0
+	# mouse.device = /dev/input/event0
+	# mouse.enabled = False
+	# pipe.name = /tmp/peppymeter
+	# volume.gain.db.source = /tmp/peppy_gain_db
+	# volume.curve = 0.0
+	sed -i -e 's/^framebuffer.device.*/framebuffer.device = \/dev\/fb0/' \
+		-e 's/^mouse.device.*/mouse.device = \/dev\/input\/event0/' \
+		-e 's/^mouse.enabled.*/mouse.enabled = False/' \
+		-e 's/^pipe.name.*/pipe.name = \/tmp\/peppymeter/' \
+		-e 's/^volume.gain.db.source.*/volume.gain.db.source = \/tmp\/peppy_gain_db/' \
+		-e 's/^volume.curve.*/volume.curve = 0.0/' \
+		-e 's/^volume.text.source.*/volume.text.source = \/tmp\/peppy_volume/' \
+		-e 's/^text.source.*/text.source = \/tmp\/peppy_text/' \
+		/etc/peppymeter/config.txt
+
+	# /etc/peppyspectrum/config.txt
+	# framebuffer.device = /dev/fb0
+	# mouse.device = /dev/input/event0
+	# mouse.enabled = False
+	# pipe.name = /tmp/peppyspectrum
+	sed -i -e 's/^framebuffer.device.*/framebuffer.device = \/dev\/fb0/' \
+		-e 's/^mouse.device.*/mouse.device = \/dev\/input\/event0/' \
+		-e 's/^mouse.enabled.*/mouse.enabled = False/' \
+		-e 's/^pipe.name.*/pipe.name = \/tmp\/peppyspectrum/' \
+		/etc/peppyspectrum/config.txt
+
+	#
+	# SYSTEM SERVICES
+	#
 
     # /etc/php/$PHP_VER/cli/php.ini
     sed -i -e "s/^post_max_size.*/post_max_size = 128M/" \
@@ -301,21 +416,6 @@ function on_install() {
         -e "s/^;defensive.*/defensive = 1/" \
         /etc/php/$PHP_VER/fpm/php.ini
 
-    # /etc/minidlna.conf
-    # media_dir=A,/var/lib/mpd/music
-    # log_level=off
-    # friendly_name=Moode DLNA
-    # model_name=MiniDLNA
-    # inotify=no
-    # wide_links=yes
-    sed -i -e '/^media_dir=.*/s/media_dir=.*/media_dir=A,\/var\/lib\/mpd\/music/' \
-        -e 's/^[#]log_level=.*/log_level=off/' \
-        -e 's/^[#]friendly_name=.*/friendly_name=Moode DLNA/' \
-        -e 's/^[#]model_name=.*/model_name=MiniDLNA/' \
-        -e 's/^[#]inotify=yes/inotify=no/' \
-        -e 's/^[#]wide_links=no/wide_links=yes/' \
-        /etc/minidlna.conf
-
     # /etc/modules
     # add line i2c-dev
     [[ -z $(grep "^i2c-dev" /etc/modules) ]] && sed -i '$a i2c-dev' /etc/modules
@@ -331,23 +431,6 @@ function on_install() {
         -e 's/^hosts:.*/hosts:          files mdns4_minimal [NOTFOUND=return] dns wins mdns4/' \
         -e '/^hosts/s/files.*/files mdns4_minimal [NOTFOUND=return] dns wins mdns4/' \
         /etc/nsswitch.conf
-
-    # /etc/upmpdcli.conf
-    # friendlyname = Moode UPNP
-    # avfriendlyname = Moode UPNP
-    # upnpav = 1
-    # openhome = 0
-    # checkcontentformat = 1
-    # iconpath = /usr/share/upmpdcli/moode_audio.png
-    # ohproductroom = Moode UPNP
-    sed -i -e 's/[#]friendlyname[ ]=.*/friendlyname = Moode UPNP/' \
-        -e 's/[#]avfriendlyname[ ]=.*/avfriendlyname = Moode UPNP/' \
-        -e 's/[#]upnpav[ ]=.*/upnpav = 1/' \
-        -e 's/[#]openhome[ ]=.*/openhome = 0/' \
-        -e 's/[#]checkcontentformat[ ]=.*/checkcontentformat = 1/' \
-        -e 's/[#]iconpath[ ]=.*/iconpath = \/usr\/share\/upmpdcli\/moode_audio.png/' \
-        -e 's/[#]ohproductroom[ ]=.*/ohproductroom = Moode UPNP/' \
-        /etc/upmpdcli.conf
 
     # /etc/X11/Xwrapper.config
     # allowed_users=anybody
@@ -375,32 +458,6 @@ function on_install() {
     # /etc/logrotate.d/
     chown root:root /etc/logrotate.d/log2ram
     sed -i 's/*.log/log/' /etc/logrotate.d/mpd
-
-	# /etc/peppymeter/config.txt
-	# framebuffer.device = /dev/fb0
-	# mouse.device = /dev/input/event0
-	# mouse.enabled = False
-	# pipe.name = /tmp/peppymeter
-	# volume.gain.db.source = /tmp/peppy_gain_db
-	# volume.curve = 0.0
-	sed -i -e 's/^framebuffer.device.*/framebuffer.device = \/dev\/fb0/' \
-		-e 's/^mouse.device.*/mouse.device = \/dev\/input\/event0/' \
-		-e 's/^mouse.enabled.*/mouse.enabled = False/' \
-		-e 's/^pipe.name.*/pipe.name = \/tmp\/peppymeter/' \
-		-e 's/^volume.gain.db.source.*/volume.gain.db.source = \/tmp\/peppy_gain_db/' \
-		-e 's/^volume.curve.*/volume.curve = 0.0/' \
-		/etc/peppymeter/config.txt
-
-	# /etc/peppyspectrum/config.txt
-	# framebuffer.device = /dev/fb0
-	# mouse.device = /dev/input/event0
-	# mouse.enabled = False
-	# pipe.name = /tmp/peppyspectrum
-	sed -i -e 's/^framebuffer.device.*/framebuffer.device = \/dev\/fb0/' \
-		-e 's/^mouse.device.*/mouse.device = \/dev\/input\/event0/' \
-		-e 's/^mouse.enabled.*/mouse.enabled = False/' \
-		-e 's/^pipe.name.*/pipe.name = \/tmp\/peppyspectrum/' \
-		/etc/peppyspectrum/config.txt
 
     # --------------------------------------------------------------------------
     # Install NGINX and MPD configs
