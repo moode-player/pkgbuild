@@ -246,7 +246,7 @@ function on_install() {
 	#
 	# USER APPLICATIONS
 	#
-	
+
 	# /etc/default/mpd
     # Uncomment # MPDCONF=/etc/mpd.conf
     sed -i "s/^#[ ]MPDCONF/MPDCONF/" /etc/default/mpd
@@ -364,9 +364,9 @@ function on_install() {
 		-e 's/^mouse.enabled.*/mouse.enabled = False/' \
 		-e 's/^pipe.name.*/pipe.name = \/tmp\/peppymeter/' \
 		-e 's/^volume.gain.db.source.*/volume.gain.db.source = \/tmp\/peppy_gain_db/' \
-		-e 's/^volume.curve.*/volume.curve = 0.0/' \
 		-e 's/^volume.text.source.*/volume.text.source = \/tmp\/peppy_volume/' \
 		-e 's/^text.source.*/text.source = \/tmp\/peppy_text/' \
+		-e 's/^volume.curve.*/volume.curve = 0.0/' \
 		/etc/peppymeter/config.txt
 
 	# /etc/peppyspectrum/config.txt
@@ -880,9 +880,9 @@ function on_upgrade() {
 		cat $SQLDB".sql" | grep "INSERT INTO cfg_plugin" | sqlite3 $SQLDB
 		# Peppymeter
 		# - New config.txt params
-		grep -q '^volume.curve' /etc/peppymeter/config.txt || sed -i '/^volume.gain.db.source/a volume.curve = 0.0' /etc/peppymeter/config.txt
-		grep -q '^volume.text.source' /etc/peppymeter/config.txt || sed -i '/^volume.curve/a volume.text.source = \/tmp\/peppy_volume' /etc/peppymeter/config.txt
+		grep -q '^volume.text.source' /etc/peppymeter/config.txt || sed -i '/^volume.gain.db.source/a volume.text.source = \/tmp\/peppy_volume' /etc/peppymeter/config.txt
 		grep -q '^text.source' /etc/peppymeter/config.txt || sed -i '/^volume.text.source/a text.source = \/tmp\/peppy_text' /etc/peppymeter/config.txt
+		grep -q '^volume.curve' /etc/peppymeter/config.txt || sed -i '/^text.source/a volume.curve = 0.0' /etc/peppymeter/config.txt
 		# - New cfg_system param
 		sqlite3 $SQLDB "INSERT INTO cfg_system (id, param, value) VALUES (182, 'peppy_text', '');"
 		# Move hdmi_cec from the session to cfg_system (id 42, keeps the current setting)
