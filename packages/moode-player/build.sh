@@ -305,6 +305,7 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --depends python3-setuptools \
 --depends rpi-update \
 --depends samba \
+--depends shairport-sync \
 --depends shairport-sync-metadata-reader \
 --depends shellinabox \
 --depends smbclient \
