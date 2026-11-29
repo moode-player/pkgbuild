@@ -56,14 +56,14 @@ mkdir -p $BUILD_ROOT_DIR/root
 
 if [ -z "$MOODE_DIR" ]
 then
-    echo "${YELLOW}Error: MOODE_DIR is should point to a moode source dir${NORMAL}"
-    exit 1
+	echo "${YELLOW}Error: MOODE_DIR is should point to a moode source dir${NORMAL}"
+	exit 1
 fi
 
 if [ -z "$PKG_ROOT_DIR" ]
 then
-    echo "${YELLOW}Error: PKG_ROOT_DIR is not set?${NORMAL}"
-    exit 1
+	echo "${YELLOW}Error: PKG_ROOT_DIR is not set?${NORMAL}"
+	exit 1
 fi
 
 rm -rf $PKG*.deb
@@ -75,13 +75,13 @@ cd $MOODE_DIR
 #TODO: detect if node_modules is missing and if so do both steps
 if [ $NPM_CI -gt 0 ]  || [ ! -d $MOODE_DIR/node_modules ]
 then
-    npm ci
+	npm ci
 fi
 
 if [[ $BUILD_APP -gt 0 ]]
 then
-    $GULP_BIN clean --all
-    $GULP_BIN build
+	$GULP_BIN clean --all
+	$GULP_BIN build
 fi
 
 $GULP_BIN deploy --test
@@ -104,31 +104,31 @@ cd $BUILD_ROOT_DIR
 cat $MOODE_DIR/var/local/www/db/moode-sqlite3.db.sql | sqlite3 $BUILD_ROOT_DIR/moode-sqlite3.db
 if [[ $? -gt 0 ]]
 then
-    echo "${RED}Error: couldn't create temporary database!${NORMAL}"
-    cd ..
-    exit 1
+	echo "${RED}Error: couldn't create temporary database!${NORMAL}"
+	cd ..
+	exit 1
 fi
 
 $MOODE_DIR/www/util/station_manager.py --db $BUILD_ROOT_DIR/moode-sqlite3.db --logopath $MOODE_DIR/var/local/www/imagesw/radio-logos --scope moode --export $BUILD_ROOT_DIR/moode-stations-full_$PKGVERSION.zip
 if [ ! -f $MAJOR_BASE_STATIONS ]
 then
-    echo "${RED}Error: radio station base backup $MAJOR_BASE_STATIONS not found!${NORMAL}"
-    cd ..
-    exit 1
+	echo "${RED}Error: radio station base backup $MAJOR_BASE_STATIONS not found!${NORMAL}"
+	cd ..
+	exit 1
 fi
 $MOODE_DIR/www/util/station_manager.py --db $BUILD_ROOT_DIR/moode-sqlite3.db --logopath $MOODE_DIR/var/local/www/imagesw/radio-logos --diff $BUILD_ROOT_DIR/moode-stations-update_$PKGVERSION.zip --scope moode $MAJOR_BASE_STATIONS
 
 if [ ! -f $BUILD_ROOT_DIR/moode-stations-full_$PKGVERSION.zip ]
 then
-    echo "${RED}Error: radio station full file not generated!${NORMAL}"
-    cd ..
-    exit 1
+	echo "${RED}Error: radio station full file not generated!${NORMAL}"
+	cd ..
+	exit 1
 fi
 if [ ! -f $BUILD_ROOT_DIR/moode-stations-update_$PKGVERSION.zip ]
 then
-    echo "${RED}Error: radio station update file not generated!${NORMAL}"
-    cd ..
-    exit 1
+	echo "${RED}Error: radio station update file not generated!${NORMAL}"
+	cd ..
+	exit 1
 fi
 rm -f $BUILD_ROOT_DIR/moode-sqlite3.db || true
 # move it to the dist location
@@ -193,9 +193,9 @@ cp -r $MOODE_DIR/build/dist/var/www/* $PKG_ROOT_DIR/var/www/
 
 # In $NOT_OWNED_TEMP remove the ".overwrite" part from the files
 function rename_files() {
-    org_name=$1
-    new_name=`echo "$org_name" | sed -r 's/(.*)[.]overwrite(.*)/\1\2/'`
-    mv $org_name $new_name
+	org_name=$1
+	new_name=`echo "$org_name" | sed -r 's/(.*)[.]overwrite(.*)/\1\2/'`
+	mv $org_name $new_name
 }
 export -f rename_files;
 find $NOT_OWNED_TEMP -name "*.overwrite*" -exec bash -c 'rename_files "{}"' \;
@@ -340,8 +340,8 @@ root/etc/.=/etc
 
 if [[ $? -gt 0 ]]
 then
-    echo "${RED}Error: failure during fpm.${NORMAL}"
-    exit 1
+	echo "${RED}Error: failure during fpm.${NORMAL}"
+	exit 1
 fi
 
 #------------------------------------------------------------
