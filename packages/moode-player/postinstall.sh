@@ -98,6 +98,7 @@ function on_install() {
         phpsessionclean.timer \
         shellinabox \
 		smbd.service \
+		shairport-sync \
         squeezelite \
         triggerhappy \
         udisks2 \
@@ -163,10 +164,10 @@ function on_install() {
     touch /var/log/php_errors.log
     chmod 0666 /var/log/php_errors.log
 
-    echo "** Set permissions on homedir scripts"
+    echo "** Set permissions for homedir scripts"
     chmod 0755 /home/pi/*.sh
 
-    echo "** Set permissions on www and camilladsp dirs"
+    echo "** Set permissions for www and camilladsp dirs"
     # Web dirs
     chmod -R 0755 /var/www
     chmod -R 0755 /var/local/www
