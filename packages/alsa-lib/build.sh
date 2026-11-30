@@ -3,7 +3,7 @@
 #
 # Build recipe for alsa-lib debian package with the PCM meter scope fixes
 #
-# The stock library is used as shipped by the distro. These two patches
+# The stock library is used as shipped by the distro. These three patches
 # only touch the s16 scope of the `type meter` plugin, which is what
 # libpeppyalsa taps for the VU meter:
 #
@@ -12,6 +12,8 @@
 #    dies mid-playback on a DSD track. It now reads silence instead.
 #  - scope_dsd_levels: recover a level from a DSD stream by bit density, so
 #    the needles work on native DSD instead of sitting still.
+#  - scope_followups: the two fixes the alsa-lib maintainer added on top of
+#    the above when merging them (alsa-lib 95207e71, 7647c08e).
 #
 # Built the way moOde builds mpd: the upstream release tag from git, plus the
 # running distro's own debian/ packaging grabbed as a plain tarball. We do NOT
@@ -21,7 +23,7 @@
 # the distro's revision, so the package keeps the distro's version and nothing
 # has to refresh an apt source index on every build.
 #
-# Both patches are submitted upstream (alsa-project/alsa-lib #516 and #517), but
+# All three are merged upstream (alsa-project/alsa-lib #516 and #517), but
 # merging there is only the first of four steps: alsa-project must cut a release,
 # Debian package it, and the base OS pick it up. Trixie is stable and keeps
 # alsa-lib 1.2.14 for its whole life, so the fix reaches users on the NEXT base
@@ -29,6 +31,7 @@
 #
 # (C) bitkeeper 2026 http://moodeaudio.org
 # (C) Gjuju 2026 alsa_lib_scope_no_abort.patch, alsa_lib_scope_dsd_levels.patch
+# (C) Jaroslav Kysela 2026 alsa_lib_scope_followups.patch
 # License: GPLv3
 #
 #########################################################################
@@ -38,6 +41,8 @@ PKG="alsa-lib_1.2.14-1+rpt1"
 PKG_SOURCE_GIT="https://github.com/alsa-project/alsa-lib.git"
 PKG_SOURCE_GIT_TAG="v1.2.14"
 PKG_DEBIAN="http://archive.raspberrypi.com/debian/pool/main/a/alsa-lib/alsa-lib_1.2.14-1+rpt1.debian.tar.xz"
+# Local revision, bumped by hand whenever the patch set changes
+MOODE_REV=2
 
 # The patches were written against 1.2.14 and dry-run clean through 1.2.16.1. If
 # the distro's own alsa-lib has moved past that, warn - it may already carry a
@@ -57,14 +62,16 @@ rbl_prepare_from_git_with_deb_repo
 # bring in the distro's debian/ packaging (plain tarball, no signature to verify)
 rbl_grab_debian_archive $PKG_DEBIAN
 
-# add our two meter scope patches
+# add the three meter scope patches
 rbl_patch $BASE_DIR/alsa_lib_scope_no_abort.patch
 EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_no_abort.patch
 rbl_patch $BASE_DIR/alsa_lib_scope_dsd_levels.patch
 EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_dsd_levels.patch
+rbl_patch $BASE_DIR/alsa_lib_scope_followups.patch
+EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_followups.patch
 
 # patch(1) applies with offset and fuzz, so check the result, not just the exit code
-for marker in "s16->silent" "dsd_frame_bits"
+for marker in "s16->silent" "dsd_frame_bits" "s16->dsd_shift = 0"
 do
     if ! grep -q "$marker" src/pcm/pcm_meter.c
     then
@@ -73,8 +80,8 @@ do
     fi
 done
 
-# set debian local suffix flag
-DEBFULLNAME=$DEBFULLNAME DEBEMAIL=$DEBEMAIL dch --local $DEBSUFFIX "Added PCM meter scope patches: no abort on unconvertible formats, DSD levels"
+# set debian local suffix flag (dch --local always starts at 1, so spell out the revision)
+DEBFULLNAME=$DEBFULLNAME DEBEMAIL=$DEBEMAIL dch --newversion "`dpkg-parsechangelog -S Version`$DEBSUFFIX$MOODE_REV" "Added PCM meter scope patches: no abort on unconvertible formats, DSD levels, upstream follow-up fixes"
 
 # read back from the changelog: FULL_VERSION does not carry the local suffix here,
 # the distro revision (1+rpt1) already fills the field it is decoded from
