@@ -903,6 +903,18 @@ function on_upgrade() {
 		sqlite3 $SQLDB "UPDATE cfg_system SET param='renderer_controls', value='No' WHERE param='RESERVED_145'"
 		# Reduce pm.process_idle_timeout from default 10s to 3s
 		sed -i -e "s/^;pm.process_idle_timeout.*/pm.process_idle_timeout = 3s/" /etc/php/$PHP_VER/fpm/pool.d/www.conf
+		# Remove radio logos and pls files orphaned from the @fdealexa station updates
+		rm '/var/local/www/imagesw/radio/logos/Jazz de Ville'*
+		rm '/var/local/www/imagesw/radio/logos/Radio Paradise - Main Mix'*
+		rm '/var/local/www/imagesw/radio/logos/Radio Paradise - World'*
+		rm '/var/local/www/imagesw/radio/logos/Venice Classic Radio Italia'*
+		rm '/var/local/www/imagesw/radio/logos/thumbs/Jazz de Ville'*
+		rm '/var/local/www/imagesw/radio/logos/thumbs/Radio Paradise - Main Mix'*
+		rm '/var/local/www/imagesw/radio/logos/thumbs/Radio Paradise - World'*
+		rm '/var/lib/mpd/music/RADIO/Jazz de Ville'*
+		rm '/var/lib/mpd/music/RADIO/Radio Paradise - Main Mix'*
+		rm '/var/lib/mpd/music/RADIO/Radio Paradise - World'*
+		rm '/var/lib/mpd/music/RADIO/Venice Classic Radio Italia'*
 		# Remove Spotify Connect from feature bitmask (490487 - 2048 = 488439)
 		sqlite3 $SQLDB "UPDATE cfg_system SET value='488439' WHERE param='feat_bitmask'"
 	fi
