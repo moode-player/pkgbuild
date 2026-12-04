@@ -918,6 +918,10 @@ function on_upgrade() {
 		rm '/var/lib/mpd/music/RADIO/Radio Paradise - Main Mix'*
 		rm '/var/lib/mpd/music/RADIO/Radio Paradise - World'*
 		rm '/var/lib/mpd/music/RADIO/Venice Classic Radio Italia.pls'
+		# MQTT bridge
+		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_mqtt (id INTEGER PRIMARY KEY, param CHAR (32), value CHAR (32))"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_mqtt" | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
+		sqlite3 $SQLDB "INSERT OR IGNORE INTO cfg_system (id, param, value) VALUES (181, 'mqttsvc', '0')"
 		# Remove Spotify Connect from feature bitmask (490487 - 2048 = 488439)
 		sqlite3 $SQLDB "UPDATE cfg_system SET value='488439' WHERE param='feat_bitmask'"
 	fi
@@ -925,11 +929,6 @@ function on_upgrade() {
 	# --------------------------------------------------------------------------
 	# Any release
 	# --------------------------------------------------------------------------
-	echo "** MQTT bridge"
-	# Idempotent, so it applies whichever release it first ships in
-	sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_mqtt (id INTEGER PRIMARY KEY, param CHAR (32), value CHAR (32))"
-	cat $SQLDB".sql" | grep "INSERT INTO cfg_mqtt" | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
-	sqlite3 $SQLDB "INSERT OR IGNORE INTO cfg_system (id, param, value) VALUES (181, 'mqttsvc', '0')"
 
 	echo "** Update radio stations"
 	# Release 10.0.1
