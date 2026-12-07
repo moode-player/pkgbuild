@@ -95,6 +95,7 @@ function on_install() {
 		mqtt-bridge \
 		nfs-server \
 		nmbd.service \
+		nqptp \
 		phpsessionclean.service \
 		phpsessionclean.timer \
 		shellinabox \
@@ -922,6 +923,12 @@ function on_upgrade() {
 		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_mqtt (id INTEGER PRIMARY KEY, param CHAR (32), value CHAR (32))"
 		cat $SQLDB".sql" | grep "INSERT INTO cfg_mqtt" | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
 		sqlite3 $SQLDB "INSERT OR IGNORE INTO cfg_system (id, param, value) VALUES (181, 'mqttsvc', '0')"
+		# Update shairport-sync config for new integrated install
+		if [[ -z $(grep "^service_type" /etc/shairport-sync.conf) ]]; then
+			/var/www/util/sysutil.sh upd-shairport-sync-conf
+			sqlite3 $SQLDB "DELETE FROM cfg_airplay"
+			cat $SQLDB".sql" | grep "INSERT INTO cfg_airplay" | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
+		fi
 		# Remove Spotify Connect from feature bitmask (490487 - 2048 = 488439)
 		sqlite3 $SQLDB "UPDATE cfg_system SET value='488439' WHERE param='feat_bitmask'"
 	fi

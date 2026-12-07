@@ -248,7 +248,7 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --depends camilladsp \
 --depends camillagui \
 --depends caps \
---depends chromium-browser \
+--depends chromium \
 --depends dos2unix \
 --depends exfat-fuse \
 --depends expect \
@@ -291,6 +291,7 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --depends nginx \
 --depends nmap \
 --depends ntfs-3g \
+--depends nqptp \
 --depends php-fpm \
 --depends php-sqlite3 \
 --depends php-yaml \
