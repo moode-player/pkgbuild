@@ -12,9 +12,9 @@
 
 # NOTE: When bumping the version don't push the commit until after moode
 # and in-place update are released.
-PKG="pibuz_2.7.2-1moode1"
+PKG="pibuz_2.9.0-1moode1"
 PKG_SOURCE_GIT="https://github.com/PhilipVinc/pibuz.git"
-PKG_SOURCE_GIT_TAG="v2.7.2"
+PKG_SOURCE_GIT_TAG="v2.9.0"
 
 # cargo defaults to one rustc per core; on a 4-core 1 GB board that stacks four
 # and thrashes swap hard enough for the systemd watchdog to reset the board, so
@@ -28,13 +28,13 @@ PKG_SOURCE_GIT_TAG="v2.7.2"
 # up keeps today's default. An explicit CARGO_BUILD_JOBS wins.
 if [[ -z "$CARGO_BUILD_JOBS" ]]
 then
-    MEM_MB=`awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo`
+	MEM_MB=`awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo`
 	# +512 absorbs what MemTotal under-reports (CMA/GPU), so a 1 GB board
-    # announcing ~905 MB still lands on 2 jobs
-    CARGO_BUILD_JOBS=$(( (MEM_MB - 512) / 512 ))
-    [[ $CARGO_BUILD_JOBS -lt 1 ]] && CARGO_BUILD_JOBS=1
-    [[ $CARGO_BUILD_JOBS -gt `nproc` ]] && CARGO_BUILD_JOBS=`nproc`
-    export CARGO_BUILD_JOBS
+	# announcing ~905 MB still lands on 2 jobs
+	CARGO_BUILD_JOBS=$(( (MEM_MB - 512) / 512 ))
+	[[ $CARGO_BUILD_JOBS -lt 1 ]] && CARGO_BUILD_JOBS=1
+	[[ $CARGO_BUILD_JOBS -gt `nproc` ]] && CARGO_BUILD_JOBS=`nproc`
+	export CARGO_BUILD_JOBS
 fi
 echo "${YELLOW}building pibuz with CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS} (RAM ${MEM_MB:-?}MB, `nproc` cores)${NORMAL}"
 
@@ -56,10 +56,10 @@ rbl_create_git_archive ${PKG_SOURCE_GIT_TAG} ../${PKGNAME}_${PKGVERSION}.orig.ta
 # The whole native-dep list, verified by building in a container that had
 # nothing else: alsa-sys, probed with pkg-config. Notably absent, and each
 # checked by removing it and rebuilding the crate that would have wanted it:
-#   libssl-dev        TLS is rustls; no openssl-sys in the graph
-#   libdbus-1-dev     MPRIS is mpris-server on zbus, pure Rust
+#   libssl-dev		TLS is rustls; no openssl-sys in the graph
+#   libdbus-1-dev	 MPRIS is mpris-server on zbus, pure Rust
 #   clang libclang-dev  nothing in the graph runs bindgen
-#   cmake             aws-lc-sys, the rustls provider, builds its C with cc
+#   cmake			 aws-lc-sys, the rustls provider, builds its C with cc
 #   libjack-jackd2-dev  JACK is off by default upstream as of 2.4.0-rc.3
 # None of the desktop GUI stack (fontconfig, freetype, wayland, xcb, GL) is
 # linked either: pibuz is the slint-free column of the workspace, which
@@ -81,8 +81,8 @@ RUSTFLAGS='-Ccodegen-units=1' cargo-deb -p pibuz --deb-version "${PKGVERSION}-${
 
 if [[ $? -gt 0 ]]
 then
-    echo "${RED}Error: cargo-deb failed during build${NORMAL}"
-    exit 1
+	echo "${RED}Error: cargo-deb failed during build${NORMAL}"
+	exit 1
 fi
 
 mv target/debian/* .
