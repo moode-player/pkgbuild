@@ -205,12 +205,6 @@ function on_install() {
 	chmod -R 0777 /var/local/www/db
 	chown www-data:www-data /var/local/php
 
-	echo "** Generate alsaequal binary"
-	mkdir -p /opt/alsaequal/
-	amixer -D alsaequal > /dev/null
-	chmod 0755 /opt/alsaequal/alsaequal.bin
-	chown mpd:audio /opt/alsaequal//alsaequal.bin
-
 	echo "** Delete certain Linux default files"
 	if [ -d "/var/www/html" ]
 	then
@@ -931,6 +925,22 @@ function on_upgrade() {
 		fi
 		# Remove Spotify Connect from feature bitmask (490487 - 2048 = 488439)
 		sqlite3 $SQLDB "UPDATE cfg_system SET value='488439' WHERE param='feat_bitmask'"
+	fi
+
+	# Introduced in r1039
+	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
+	if [ $? -eq 0 ]; then
+		echo "Apply postinstall updates for 10.3.9"
+		# Equalizer run by CamillaDSP replaces the CAPS Graphic and Parametric EQ
+		# - Create cfg_eq table with the factory curves
+		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_eq (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN)"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_eq " | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
+		# - Move the user curves of cfg_eqalsa and cfg_eqp12 to cfg_eq, drop both tables,
+		#   cfg_system id 73 (alsaequal) to RESERVED_73, a CAPS EQ in use goes on as the Equalizer
+		php /var/www/util/eq-migrate.php
+		# - Remove the CAPS EQ ALSA confs and state
+		rm -f /etc/alsa/conf.d/alsaequal.conf /etc/alsa/conf.d/eqfa12p.conf
+		rm -rf /opt/alsaequal
 	fi
 
 	# --------------------------------------------------------------------------

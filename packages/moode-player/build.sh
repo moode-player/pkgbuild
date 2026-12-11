@@ -247,7 +247,6 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --depends bs2b-ladspa \
 --depends camilladsp \
 --depends camillagui \
---depends caps \
 --depends chromium \
 --depends dos2unix \
 --depends exfat-fuse \
@@ -265,7 +264,6 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --depends inotify-tools \
 --depends jq \
 --depends libasound2-plugin-bluez \
---depends libasound2-plugin-equal \
 --depends libatasmart4 \
 --depends libbs2b0 \
 --depends libconfuse-dev \
