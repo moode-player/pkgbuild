@@ -57,15 +57,15 @@ index 313537884..60cdfa602 100644
 
  enum class ConfigBlockOption {
 diff --git a/src/config/Templates.cxx b/src/config/Templates.cxx
-index e3794e001..302b91178 100644
 --- a/src/config/Templates.cxx
 +++ b/src/config/Templates.cxx
-@@ -58,6 +58,7 @@ const ConfigTemplate config_param_templates[] = {
- 	{ "auto_update" },
+@@ -59,4 +59,5 @@ const ConfigTemplate config_param_templates[] = {
  	{ "auto_update_depth" },
  	{ "mixramp_analyzer" },
+ 	{ "inhibit_idle" },
 +	{ "selective_resample_mode" },
  };
+
 
  static constexpr unsigned n_config_param_templates =
 diff --git a/src/decoder/Control.cxx b/src/decoder/Control.cxx
