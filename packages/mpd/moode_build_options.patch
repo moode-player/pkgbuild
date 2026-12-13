@@ -112,9 +112,10 @@
  # Streaming support
  ENABLE_STREAMING=-Dcdio_paranoia=enabled \
  		-Dcurl=enabled \
- 		-Dqobuz=disabled \
--		-Dmms=enabled
-+		-Dmms=disabled
+-		-Dqobuz=disabled \
++		-Dqobuz=disabled
+-		-Dmms=disabled
++#		-Dmms=disabled
 
  # Sphinx documentation
 -ENABLE_DOCUMENTATION=-Ddocumentation=enabled
