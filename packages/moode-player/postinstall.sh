@@ -933,6 +933,13 @@ function on_upgrade() {
 		sqlite3 $SQLDB "UPDATE cfg_system SET value='488439' WHERE param='feat_bitmask'"
 	fi
 
+	# Introduced in r1039
+	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
+	if [ $? -eq 0 ]; then
+		echo "There are no postinstall updates for 10.3.9"
+		#echo "Apply postinstall updates for 10.3.9"
+	fi
+
 	# --------------------------------------------------------------------------
 	# Any release
 	# --------------------------------------------------------------------------
@@ -1053,6 +1060,12 @@ function on_upgrade() {
 	dpkg --compare-versions $VERSION lt "10.3.8-1moode1"
 	if [ $? -eq 0 ]; then
 		import_stations update "https://dl.cloudsmith.io/public/moodeaudio/m8y/raw/files/moode-stations-update_10.3.8.zip"
+	fi
+
+	# Release 10.3.9
+	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
+	if [ $? -eq 0 ]; then
+		import_stations update "https://dl.cloudsmith.io/public/moodeaudio/m8y/raw/files/moode-stations-update_10.3.9.zip"
 	fi
 
 	echo "** Install SSH header"
