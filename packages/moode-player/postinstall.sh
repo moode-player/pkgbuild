@@ -936,8 +936,10 @@ function on_upgrade() {
 	# Introduced in r1039
 	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
 	if [ $? -eq 0 ]; then
-		echo "There are no postinstall updates for 10.3.9"
-		#echo "Apply postinstall updates for 10.3.9"
+		echo "Apply postinstall updates for 10.3.9"
+		# Bump to pibuz 2.10.0
+		sqlite3 $SQLDB "UPDATE cfg_plugin SET version='2.10.0-1moode1' WHERE plugin='v2-pibuz'" 
+
 	fi
 
 	# --------------------------------------------------------------------------
