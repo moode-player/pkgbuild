@@ -936,8 +936,10 @@ function on_upgrade() {
 	# Introduced in r1039
 	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
 	if [ $? -eq 0 ]; then
-		echo "There are no postinstall updates for 10.3.9"
-		#echo "Apply postinstall updates for 10.3.9"
+		echo "Apply postinstall updates for 10.3.9"
+		# Create the CamillaDSP Equalizer curves table with the factory curves
+		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_eq (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN)"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_eq " | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
 	fi
 
 	# --------------------------------------------------------------------------
