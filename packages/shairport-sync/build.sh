@@ -12,9 +12,9 @@
 
 # NOTE: When bumping the version don't push the commit until after moode
 # and in-place update are released.
-PKG="shairport-sync_5.6.3-1moode1"
+PKG="shairport-sync_5.8.2-1moode1"
 
-PKG_DSC_URL=https://deb.debian.org/debian/pool/main/s/shairport-sync/shairport-sync_5.6.3-1.dsc
+PKG_DSC_URL=https://deb.debian.org/debian/pool/main/s/shairport-sync/shairport-sync_5.8.2-1.dsc
 
 rbl_check_build_dep libplist-utils
 #rbl_prepare_from_git_with_deb_repo
