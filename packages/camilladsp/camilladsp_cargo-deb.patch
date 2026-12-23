@@ -1,11 +1,14 @@
---- camilladsp-0.6.3/Cargo.toml.org	2022-04-10 12:01:05.380529460 +0200
-+++ camilladsp-0.6.3/Cargo.toml	2022-04-10 12:22:20.474806161 +0200
-@@ -90,3 +92,13 @@
-
- [profile.release]
- codegen-units = 1
+diff --git a/Cargo.toml b/Cargo.toml
+index 219e8f4..faba136 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -176,3 +176,14 @@ codegen-units = 16
+ inherits = "release-fast"
+ debug-assertions = true
+ overflow-checks = true
 +
 +[package.metadata.deb]
++name = "camilladsp"
 +maintainer-scripts = "debian/"
 +#license-file = ["LICENSE.txt", "0"]
 +assets = [

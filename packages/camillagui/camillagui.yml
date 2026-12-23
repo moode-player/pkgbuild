@@ -15,3 +15,4 @@ active_config_txt: "/usr/share/camilladsp/active_config.txt"
 statefile_path: "/var/lib/cdsp/statefile.yml"
 on_set_active_config: /var/www/util/moode_selectactivecdspconfig.py set {}
 on_get_active_config: /var/www/util/moode_selectactivecdspconfig.py get
+allow_absolute_paths: true

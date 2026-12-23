@@ -1,5 +1,5 @@
-pycamilladsp (4.0.0-1moode1) UNRELEASED; urgency=medium
+pycamilladsp (5.0.0-1moode1~dev3) UNRELEASED; urgency=medium
 
-  * Initial packing of CamillaDSP 4.x branch.
+  * Initial packing of CamillaDSP 5.x branch.
 
- -- Bitkeeper <bitkeeper@users.noreply.github.com>  Wed, 25 Mar 2026 19:22:27 +0200
+ -- Bitkeeper <bitkeeper@users.noreply.github.com>  Wed, 4 Nov 2026 21:03:07 +0200

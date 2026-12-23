@@ -10,11 +10,11 @@
 
 . ../../scripts/rebuilder.lib.sh
 
-PKG="camilladsp_4.1.1-1moode1"
+PKG="camilladsp_5.0.0-1moode1~dev5"
 
 PKG_SOURCE_GIT="https://github.com/HEnquist/camilladsp.git"
-PKG_SOURCE_GIT_TAG="v4.1.1"
-
+PKG_SOURCE_GIT_TAG="v5.0.0-beta.3"
+    
 rbl_check_cargo
 rbl_prepare_clone_from_git $PKG_SOURCE_GIT $PKG_SOURCE_GIT_TAG
 rbl_create_git_archive $PKG_SOURCE_GIT_TAG $BUILD_ROOT_DIR/${PKGNAME}_${PKGVERSION}.orig.tar.gz
@@ -27,6 +27,11 @@ rbl_check_build_dep libasound2-dev
 
 # Set install location to /usr/local/bin
 rbl_patch $BASE_DIR/camilladsp_cargo-deb.patch
+
+# make sure schema dep skip version check, because those are build together
+rbl_patch $BASE_DIR/camilladsp_carg-fixschemaversion.patch
+
+# exit
 mkdir debian
 cp $BASE_DIR/camilladsp.service debian/service
 
@@ -36,15 +41,11 @@ echo "revision=\"$DEBVER$DEBLOC\"" >> Cargo.toml
 
 sed -i "s/^version[ ]=[ ]\".*\"/version=\"$PKGVERSION\"/" Cargo.toml
 
-# Build it for arch with neon support
-# if [ $ARCH64 -eq 1 ]
-# then
-#     rustup default stable-aarch64-unknown-linux-gnu
-# else
-#     rustup default stable-armv7-unknown-linux-gnueabihf
-# fi
+# select stable
+# rustup default stable-aarch64-unknown-linux-gnu
+
 echo "starting build:"
-RUSTFLAGS='' cargo-deb -- --no-default-features --features websocket
+RUSTFLAGS='' cargo-deb -- --no-default-features
 
 if [ $? -gt 0 ]
 then
@@ -52,7 +53,7 @@ then
     exit
 fi
 
-mv target/debian/* $BUILD_ROOT_DIR
+mv target/debian/*.deb $BUILD_ROOT_DIR
 #------------------------------------------------------------
 
 rbl_move_to_dist

@@ -1,0 +1,13 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 219e8f4..c286e71 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -87,7 +87,7 @@ windows = {version = "0.62.0", features = ["Win32_System_Threading", "Win32_Syst
+ azo = { version = "0.6.1", default-features = false }
+ 
+ [dependencies]
+-camilladsp-schema = { version = "=5.0.0-beta.3", path = "camilladsp-schema" }
++camilladsp-schema = { path = "camilladsp-schema" }
+ serde ={ version = "1.0", features = ["derive", "rc"] }
+ yaml_serde = "0.10.3"
+ serde_json = "1.0"
