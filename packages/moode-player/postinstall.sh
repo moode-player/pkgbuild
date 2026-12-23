@@ -940,6 +940,9 @@ function on_upgrade() {
 		# Bump to pibuz 2.10.0
 		sqlite3 $SQLDB "UPDATE cfg_plugin SET version='2.10.0-1moode1' WHERE plugin='v2-pibuz'" 
 
+		# Create the CamillaDSP Equalizer curves table with the factory curves
+		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_eq (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN)"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_eq " | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
 	fi
 
 	# --------------------------------------------------------------------------
