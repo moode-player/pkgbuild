@@ -937,9 +937,9 @@ function on_upgrade() {
 	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
 	if [ $? -eq 0 ]; then
 		echo "Apply postinstall updates for 10.3.9"
-		# Bump to pibuz 2.10.0
-		sqlite3 $SQLDB "UPDATE cfg_plugin SET version='2.10.0-1moode1' WHERE plugin='v2-pibuz'" 
-
+		# - Update cfg_plugin
+		sqlite3 $SQLDB "DELETE FROM cfg_plugin"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_plugin" | sqlite3 $SQLDB
 	fi
 
 	# --------------------------------------------------------------------------
