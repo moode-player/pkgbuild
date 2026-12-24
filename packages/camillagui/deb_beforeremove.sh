@@ -18,5 +18,4 @@ if [[ $? -eq 0 ]]; then
 	sudo systemctl stop camillagui
 fi
 
-sudo rm -rf /opt/camillagui/backend/__pycache__
 sudo rm -f /opt/camillagui/config/gui-config.yml.disabled

@@ -355,6 +355,26 @@ function rbl_check_fpm {
     fi
 }
 
+function rbl_check_npm {
+    rbl_check_build_dep npm
+    CURRENT_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+
+    if [ "$CURRENT_MAJOR" -lt 24 ]; then
+        echo "Current Node.js: $(node --version 2>/dev/null || echo "not installed")"
+        echo "Installing Node.js 24 LTS..."
+
+        curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+        sudo apt-get install -y nodejs
+
+        echo "Node.js: $(node --version)"
+        echo "npm:      $(npm --version)"
+
+        sudo npm install -g npm@latest
+    else
+        echo "Node.js $(node --version) is already >= 24. No action required."
+    fi    
+}
+
 function rbl_set_initial_version_changelog {
     sed -i "s/$1 (.*)/$1 ($2)/" debian/changelog
     sed -i "s/* Initial release (Closes: #nnnn)  <nnnn is the bug number of your ITP>/* Initial release/" debian/changelog
@@ -628,6 +648,7 @@ function rbl_fix_control_patch_maintainer () {
 
 # patch which abort in case of problems
 function rbl_patch() {
+    echo "Apply $1:"
     patch -p1 < $1
     if [[ $? -gt 0 ]]
     then

@@ -10,17 +10,34 @@
 
 . ../../scripts/rebuilder.lib.sh
 
-PKG="camillagui_4.0.1-1moode1"
+PKG="camillagui_5.0.0-1moode1~dev5"
 
-PKG_SOURCE_GIT="https://github.com/HEnquist/camillagui.git"
-PKG_SOURCE_GIT_TAG="v4.0.0"
-# PKG_SOURCE_GIT_TAG="mixer_matrix"
+PKG_SOURCE_GIT="https://github.com/HEnquist/camillagui-backend.git"
+PKG_SOURCE_GIT_TAG="v5.0.0-beta.3"
 
-PKG_SOURCE_GIT_BACKEND="https://github.com/HEnquist/camillagui-backend.git"
-PKG_SOURCE_GIT_TAG_BACKEND="v4.0.1"
 
-# gui is a react app
-rbl_check_build_dep npm
+# gui is a react app normally below does the trick, but the we need a more recent version of npm
+#rbl_check_build_dep npm
+#!/bin/bash
+set -e
+
+CURRENT_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+
+if [ "$CURRENT_MAJOR" -lt 24 ]; then
+    echo "Current Node.js: $(node --version 2>/dev/null || echo "not installed")"
+    echo "Installing Node.js 24 LTS..."
+
+    curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+
+    echo "Node.js: $(node --version)"
+    echo "npm:      $(npm --version)"
+
+    sudo npm install -g npm@latest
+else
+    echo "Node.js $(node --version) is already >= 24. No action required."
+fi
+
 # For packign fpm is used, which is created with Ruby
 rbl_check_fpm
 
@@ -33,18 +50,10 @@ echo "build root : $BUILD_ROOT_DIR"
 # ---------------------------------------------------------------
 # A. camillagui
 # ---------------------------------------------------------------
-# upgrade npm package will cause a strange layout on the files tab
-# (maybe todo with the old npm/Typescript tooling on the Pi?)
-# git revert  --no-edit a7e09fdb81b25df91b033786a9109ab0514ee05e
-#exit 1
-# add option to hide files tab on expert mode:
-rbl_patch $BASE_DIR/camillagui_hide_files.patch
-# rbl_patch $BASE_DIR/camillagui_remove_quick_config.patch
-rbl_patch $BASE_DIR/camillagui_logoheight.patch
-# installing npm deps with npm ci failed, so use npm install instead
 
+cd frontend
 npm install
-npx browserslist@latest --update-db
+npx update-browserslist-db@latest
 
 npm run-script build --force
 if [[ ! $? -eq 0 ]];
@@ -60,14 +69,11 @@ cd ..
 # ---------------------------------------------------------------
 # B. camillagui-backend
 # ---------------------------------------------------------------
-git clone $PKG_SOURCE_GIT_BACKEND
-cd camillagui-backend
-# git checkout -b $PKG_SOURCE_GIT_TAG_BACKEND origin/$PKG_SOURCE_GIT_TAG_BACKEND
-git checkout -b $PKG_SOURCE_GIT_TAG_BACKEND $PKG_SOURCE_GIT_TAG_BACKEND
-# add option to hide files tab on expert mode:
-rbl_patch $BASE_DIR/camillagui_backend_hide_files.patch
-rbl_patch $BASE_DIR/camillagui_backend_default_shortcuts.patch
-rm -rf backend/*.orig
+# RUSTFLAGS='-C target-feature=+neon -C target-cpu=native' cargo build --release
+
+cd api
+RUSTFLAGS='-C target-cpu=cortex-a53' cargo build --release
+
 cd ..
 
 # ---------------------------------------------------------------
@@ -81,7 +87,7 @@ mkdir -p package/opt/camillagui
 mkdir -p package/etc/systemd/system
 
 # copy the required files into the directory structure
-cp -r camillagui-$PKGVERSION/build camillagui-backend/backend camillagui-backend/config camillagui-$PKGVERSION/LICENSE.txt camillagui-backend/main.py camillagui-backend/README.md package/opt/camillagui
+cp -r frontend/build config LICENSE.txt api/target/release/camillagui README.md package/opt/camillagui
 if [[ ! $? -eq 0 ]]
 then
     echo "${RED} Error: Copy files failed.${NORMAL}"
@@ -106,12 +112,6 @@ fpm -s dir -t deb -n $PKGNAME -v $PKGVERSION \
 --url https://github.com/HEnquist/camilladsp \
 -m moodeaudio.org \
 --description 'CamillaGUI is a web-based GUI for CamillaDSP.' \
---depends python3-camilladsp \
---depends python3-camilladsp-plot \
---depends python3-aiohttp \
---depends python3-websocket \
---depends python3-jsonschema \
---depends python3-numpy \
 --pre-install $BASE_DIR/deb_preinstall.sh \
 --before-remove $BASE_DIR/deb_beforeremove.sh \
 --after-install $BASE_DIR/deb_postinstall.sh \
@@ -130,6 +130,8 @@ fi
 #cd $BASE_DIR
 
 #------------------------------------------------------------
-rbl_move_to_dist
+#rbl_move_to_dist
+#mv $BUILD_ROOT_DIR/*$PKGVERSION-$DEBVER$DEBLOC* $BASE_DIR/dist/binary > /dev/null 2>&1
+mv -f $PKGNAME-$PKGVERSION-$DEBVER$DEBLOC*.deb $BASE_DIR/dist/binary > /dev/null 2>&1
 
 echo "done"
