@@ -1,0 +1,20 @@
+diff --git a/debian/rules b/debian/rules
+index 0e5330b..5d75210 100755
+--- a/debian/rules
++++ b/debian/rules
+@@ -8,11 +8,11 @@ include /usr/share/dpkg/pkg-info.mk
+ # One version for headbox: debian/changelog, settings.py (main.py --version) and ui/package.json.
+ PY_VERSION := $(shell sed -n "s/^VERSION = '\(.*\)'/\1/p" backend/headbox/settings.py)
+ UI_VERSION := $(shell sed -n 's/^  "version": "\(.*\)",/\1/p' ui/package.json)
+-ifneq ($(PY_VERSION),$(DEB_VERSION))
+-$(error backend/headbox/settings.py version $(PY_VERSION) differs from debian/changelog $(DEB_VERSION))
++ifneq ($(PY_VERSION),$(DEB_VERSION_UPSTREAM))
++$(error backend/headbox/settings.py version $(PY_VERSION) differs from debian/changelog $(DEB_VERSION_UPSTREAM))
+ endif
+-ifneq ($(UI_VERSION),$(DEB_VERSION))
+-$(error ui/package.json version $(UI_VERSION) differs from debian/changelog $(DEB_VERSION))
++ifneq ($(UI_VERSION),$(DEB_VERSION_UPSTREAM))
++$(error ui/package.json version $(UI_VERSION) differs from debian/changelog $(DEB_VERSION_UPSTREAM))
+ endif
+ 
+ %:
