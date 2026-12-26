@@ -937,9 +937,13 @@ function on_upgrade() {
 	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
 	if [ $? -eq 0 ]; then
 		echo "Apply postinstall updates for 10.3.9"
-		# - Update cfg_plugin
+		# Update cfg_plugin
 		sqlite3 $SQLDB "DELETE FROM cfg_plugin"
 		cat $SQLDB".sql" | grep "INSERT INTO cfg_plugin" | sqlite3 $SQLDB
+		# Remove headbox dpkg-old file
+		if [ -f '/usr/share/camilladsp/configs/headbox.yml.dpkg-old' ]; then
+			rm /usr/share/camilladsp/configs/headbox.yml.dpkg-old
+		fi
 	fi
 
 	# --------------------------------------------------------------------------
