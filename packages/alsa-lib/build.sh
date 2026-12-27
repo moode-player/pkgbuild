@@ -3,9 +3,9 @@
 #
 # Build recipe for alsa-lib debian package with the PCM meter scope fixes
 #
-# The stock library is used as shipped by the distro. These four patches
-# only touch the s16 scope of the `type meter` plugin, which is what
-# libpeppyalsa taps for the VU meter:
+# The stock library is used as shipped by the distro. These five patches
+# only touch the `type meter` plugin, which is what libpeppyalsa taps for the
+# VU meter:
 #
 #  - scope_no_abort: the scope aborts the calling application on any format
 #    it cannot convert to S16 (DSD, the 3-byte packed formats, float). MPD
@@ -18,6 +18,9 @@
 #    formats and IEC958 subframes, which read silence until now. MPD 0.25
 #    decodes AAC to float, so with plughw behind the meter the needles stood
 #    still on AAC radio.
+#  - meter_pause: wake the scope thread when a pause is released. CamillaDSP
+#    pauses the PCM while its input is stalled; the audio came back but the
+#    needles stood still until the next start.
 #
 # Built the way moOde builds mpd: the upstream release tag from git, plus the
 # running distro's own debian/ packaging grabbed as a plain tarball. We do NOT
@@ -35,7 +38,7 @@
 #
 # (C) bitkeeper 2026 http://moodeaudio.org
 # (C) Gjuju 2026 alsa_lib_scope_no_abort.patch, alsa_lib_scope_dsd_levels.patch,
-#               alsa_lib_scope_more_formats.patch
+#               alsa_lib_scope_more_formats.patch, alsa_lib_meter_pause.patch
 # (C) Jaroslav Kysela 2026 alsa_lib_scope_followups.patch
 # License: GPLv3
 #
@@ -47,7 +50,7 @@ PKG_SOURCE_GIT="https://github.com/alsa-project/alsa-lib.git"
 PKG_SOURCE_GIT_TAG="v1.2.14"
 PKG_DEBIAN="http://archive.raspberrypi.com/debian/pool/main/a/alsa-lib/alsa-lib_1.2.14-1+rpt1.debian.tar.xz"
 # Local revision, bumped by hand whenever the patch set changes
-MOODE_REV=3
+MOODE_REV=4
 
 # The patches were written against 1.2.14 and dry-run clean through 1.2.16.1. If
 # the distro's own alsa-lib has moved past that, warn - it may already carry a
@@ -67,7 +70,7 @@ rbl_prepare_from_git_with_deb_repo
 # bring in the distro's debian/ packaging (plain tarball, no signature to verify)
 rbl_grab_debian_archive $PKG_DEBIAN
 
-# add the four meter scope patches
+# add the five meter patches
 rbl_patch $BASE_DIR/alsa_lib_scope_no_abort.patch
 EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_no_abort.patch
 rbl_patch $BASE_DIR/alsa_lib_scope_dsd_levels.patch
@@ -76,9 +79,11 @@ rbl_patch $BASE_DIR/alsa_lib_scope_followups.patch
 EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_followups.patch
 rbl_patch $BASE_DIR/alsa_lib_scope_more_formats.patch
 EDITOR=/bin/true dpkg-source --commit . alsa_lib_scope_more_formats.patch
+rbl_patch $BASE_DIR/alsa_lib_meter_pause.patch
+EDITOR=/bin/true dpkg-source --commit . alsa_lib_meter_pause.patch
 
 # patch(1) applies with offset and fuzz, so check the result, not just the exit code
-for marker in "s16->silent" "dsd_frame_bits" "s16->dsd_shift = 0" "s16_float_decode" "s16->getput = 1" "s16_iec958_decode"
+for marker in "s16->silent" "dsd_frame_bits" "s16->dsd_shift = 0" "s16_float_decode" "s16->getput = 1" "s16_iec958_decode" "snd_pcm_meter_pause"
 do
     if ! grep -q "$marker" src/pcm/pcm_meter.c
     then
@@ -88,7 +93,7 @@ do
 done
 
 # set debian local suffix flag (dch --local always starts at 1, so spell out the revision)
-DEBFULLNAME=$DEBFULLNAME DEBEMAIL=$DEBEMAIL dch --newversion "`dpkg-parsechangelog -S Version`$DEBSUFFIX$MOODE_REV" "Added PCM meter scope patches: no abort on unconvertible formats, DSD levels, upstream follow-up fixes, more formats"
+DEBFULLNAME=$DEBFULLNAME DEBEMAIL=$DEBEMAIL dch --newversion "`dpkg-parsechangelog -S Version`$DEBSUFFIX$MOODE_REV" "Added PCM meter scope patches: no abort on unconvertible formats, DSD levels, upstream follow-up fixes, more formats, scopes wake on pause release"
 
 # read back from the changelog: FULL_VERSION does not carry the local suffix here,
 # the distro revision (1+rpt1) already fills the field it is decoded from
