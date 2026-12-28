@@ -10,10 +10,10 @@
 
 . ../../scripts/rebuilder.lib.sh
 
-PKG="alsa-cdsp_1.3.1-1moode1"
+PKG="alsa-cdsp_1.3.0-4moode1"
 
 PKG_SOURCE_GIT="https://github.com/bitkeeper/alsa_cdsp.git"
-PKG_SOURCE_GIT_TAG="v1.3.1"
+PKG_SOURCE_GIT_TAG="v1.3.0"
 # PKG_SOURCE_GIT_TAG="fixes/bookworm_cargs_empty"
 
 rbl_check_build_dep libasound2-dev
@@ -58,3 +58,4 @@ rbl_set_initial_version_changelog $PKGNAME $FULL_VERSION
 #------------------------------------------------------------
 rbl_build
 echo "done"
+
