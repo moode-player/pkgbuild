@@ -16,6 +16,9 @@ PKG="headbox_0.7.4-1moode1"
 PKG_SOURCE_GIT="https://github.com/bitkeeper/headbox.git"
 PKG_SOURCE_GIT_TAG="v0.7.4"
 
+rbl_check_build_dep python3-jsonpath-ng
+rbl_check_build_dep python3-socketio
+
 rbl_prepare_from_git_with_deb_repo
 
 #------------------------------------------------------------
