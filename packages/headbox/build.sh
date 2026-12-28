@@ -11,10 +11,10 @@
 . ../../scripts/rebuilder.lib.sh
 
 
-PKG="headbox_0.7.3-1moode1"
+PKG="headbox_0.7.4-1moode1"
 
 PKG_SOURCE_GIT="https://github.com/bitkeeper/headbox.git"
-PKG_SOURCE_GIT_TAG="v0.7.3"
+PKG_SOURCE_GIT_TAG="v0.7.4"
 
 rbl_prepare_from_git_with_deb_repo
 
