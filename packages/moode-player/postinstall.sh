@@ -959,6 +959,9 @@ function on_upgrade() {
 		if [ "$VALUE" = "On" ]; then
 			sed -i 's/^close_on_pause.*/&\nformat "48000:16:2"/' /etc/mpd.conf
 		fi
+		# Create the CamillaDSP Equalizer curves table with the factory curves
+		sqlite3 $SQLDB "CREATE TABLE IF NOT EXISTS cfg_eq (id INTEGER PRIMARY KEY, curve_name CHAR (32), settings TEXT, active BOOLEAN)"
+		cat $SQLDB".sql" | grep "INSERT INTO cfg_eq " | sed 's/^INSERT INTO/INSERT OR IGNORE INTO/' | sqlite3 $SQLDB
 	fi
 
 	# --------------------------------------------------------------------------
