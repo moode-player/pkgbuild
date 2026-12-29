@@ -12,9 +12,9 @@
 
 # NOTE: When bumping the version don't push the commit until after moode
 # and in-place update are released.
-PKG="pibuz_2.9.0-1moode1"
+PKG="pibuz_2.10.0-1moode1"
 PKG_SOURCE_GIT="https://github.com/PhilipVinc/pibuz.git"
-PKG_SOURCE_GIT_TAG="v2.9.0"
+PKG_SOURCE_GIT_TAG="v2.10.0"
 
 # cargo defaults to one rustc per core; on a 4-core 1 GB board that stacks four
 # and thrashes swap hard enough for the systemd watchdog to reset the board, so
