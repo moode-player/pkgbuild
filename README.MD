@@ -103,7 +103,6 @@ Note: The versions represented in the table are only for example and may not rep
 | [mpd](https://www.musicpd.org/)        | 0.23.12-1moode1 | backport    | yes |
 | [mpd2cdspvolume](https://github.com/bitkeeper/mpd2cdspvolume/)        | 3.0.0-1moode1 | fpm    | no |
 | [nqptp](https://github.com/mikebrady/nqptp)        | 1.1.0~git20220930.c71b49a-1moode1 | git+dh_make    |  |
-| [pleezer](https://github.com/roderickvd/pleezer)        | 0.11-1moode1 | cargo-deb   |  |
 | [python3-camilladsp](https://github.com/HEnquist/pycamilladsp) | 3.0.0-1moode1 | stdeb |  |
 | [python3-camilladsp-plot](https://github.com/HEnquist/pycamilladsp-plot) | 3.0.0-1moode1 | stdeb |  |
 | [python3-libupnpp](https://www.lesbonscomptes.com/upmpdcli/index.html) | 0.21.0-1moode1 | git   |  |
