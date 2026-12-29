@@ -946,6 +946,12 @@ function on_upgrade() {
 		fi
 	fi
 
+	# Introduced in r1040
+	dpkg --compare-versions $VERSION lt "10.4.0-1moode1"
+	if [ $? -eq 0 ]; then
+		echo "There are no postinstall updates for 10.4.0"
+	fi
+
 	# --------------------------------------------------------------------------
 	# Any release
 	# --------------------------------------------------------------------------
@@ -1072,6 +1078,12 @@ function on_upgrade() {
 	dpkg --compare-versions $VERSION lt "10.3.9-1moode1"
 	if [ $? -eq 0 ]; then
 		import_stations update "https://dl.cloudsmith.io/public/moodeaudio/m8y/raw/files/moode-stations-update_10.3.9.zip"
+	fi
+
+	# Release 10.4.0
+	dpkg --compare-versions $VERSION lt "10.4.0-1moode1"
+	if [ $? -eq 0 ]; then
+		import_stations update "https://dl.cloudsmith.io/public/moodeaudio/m8y/raw/files/moode-stations-update_10.4.0.zip"
 	fi
 
 	echo "** Install SSH header"
