@@ -10,7 +10,7 @@
 
 . ../../scripts/rebuilder.lib.sh
 
-PKG="camillagui_5.0.0-1moode1~dev5"
+PKG="camillagui_5.0.0-1moode1~dev6"
 
 PKG_SOURCE_GIT="https://github.com/HEnquist/camillagui-backend.git"
 PKG_SOURCE_GIT_TAG="v5.0.0-beta.3"
@@ -72,7 +72,7 @@ cd ..
 # RUSTFLAGS='-C target-feature=+neon -C target-cpu=native' cargo build --release
 
 cd api
-RUSTFLAGS='-C target-cpu=cortex-a53' cargo build --release
+RUSTFLAGS='' cargo build --release
 
 cd ..
 
