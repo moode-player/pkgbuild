@@ -1,0 +1,66 @@
+diff --git a/src/uri/Util.cxx b/src/uri/Util.cxx
+index 8f54a6b20..d906efafc 100644
+--- a/src/uri/Util.cxx
++++ b/src/uri/Util.cxx
+@@ -2,6 +2,7 @@
+ // author: Max Kellermann <max.kellermann@gmail.com>
+ 
+ #include "Util.hxx"
++#include "Extract.hxx"
+ #include "util/ASCII.hxx"
+ #include "util/SplitString.hxx"
+ #include "util/StringCompare.hxx"
+@@ -113,6 +114,10 @@ UriSquashDotSegments(std::string_view uri) noexcept
+ 	path.remove_if([](const std::string_view &seg) { return seg == "."; });
+ 	path.reverse();
+ 
++	/* in a remote URI, the trailing slash is significant; in a
++	   local path, it is not */
++	const bool keep_trailing_slash = UriHasScheme(uri);
++
+ 	std::string result;
+ 
+ 	unsigned segskips = 0;
+@@ -128,7 +133,7 @@ UriSquashDotSegments(std::string_view uri) noexcept
+ 			continue;
+ 		}
+ 
+-		if (!result.empty())
++		if (keep_trailing_slash ? it != path.begin() : !result.empty())
+ 			result.insert(0, "/"sv);
+ 
+ 		result.insert(0, *it);
+diff --git a/src/uri/Util.hxx b/src/uri/Util.hxx
+index dd6e0dfc4..ee3527a42 100644
+--- a/src/uri/Util.hxx
++++ b/src/uri/Util.hxx
+@@ -59,7 +59,8 @@ UriRemoveAuth(std::string_view uri) noexcept;
+ 
+ /**
+  * Remove dot segments in the URI.  For example, UriSquashDotSegments
+- * ("foo/bar/.././")=="foo/".
++ * ("foo/bar/.././")=="foo".  A trailing slash is removed from local
++ * paths, but preserved in URIs with a scheme.
+  */
+ [[gnu::pure]]
+ std::string
+diff --git a/test/uri/TestUriUtil.cxx b/test/uri/TestUriUtil.cxx
+index c4b1c3b4a..1c129594f 100644
+--- a/test/uri/TestUriUtil.cxx
++++ b/test/uri/TestUriUtil.cxx
+@@ -155,4 +155,15 @@ TEST(UriUtil, SquashDotSegments)
+ 	EXPECT_EQ(UriSquashDotSegments("foo/bar/.."), "foo"sv);
+ 	EXPECT_EQ(UriSquashDotSegments("foo/../bar"), "bar"sv);
+ 	EXPECT_EQ(UriSquashDotSegments("../foo/bar"), "foo/bar"sv);
++
++	/* the trailing slash is removed from local paths ... */
++	EXPECT_EQ(UriSquashDotSegments("foo/bar/"), "foo/bar"sv);
++	EXPECT_EQ(UriSquashDotSegments("foo/bar/.././"), "foo"sv);
++
++	/* ... but preserved in URIs with a scheme */
++	EXPECT_EQ(UriSquashDotSegments("http://example.com"), "http://example.com"sv);
++	EXPECT_EQ(UriSquashDotSegments("http://example.com/"), "http://example.com/"sv);
++	EXPECT_EQ(UriSquashDotSegments("http://example.com/foo"), "http://example.com/foo"sv);
++	EXPECT_EQ(UriSquashDotSegments("http://example.com/foo/"), "http://example.com/foo/"sv);
++	EXPECT_EQ(UriSquashDotSegments("http://example.com/foo/../bar/"), "http://example.com/bar/"sv);
+ }

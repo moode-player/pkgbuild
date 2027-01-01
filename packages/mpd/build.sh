@@ -15,7 +15,7 @@
 
 . ../../scripts/rebuilder.lib.sh
 
-PKG="mpd_0.25.2-1moode1"
+PKG="mpd_0.25.2-2moode1"
 PKG_SOURCE_GIT="https://github.com/MusicPlayerDaemon/MPD.git"
 PKG_SOURCE_GIT_TAG="v0.25.2"
 
@@ -34,6 +34,8 @@ rbl_patch $BASE_DIR/moode_build_options.patch
 DEBFULLNAME=$DEBFULLNAME DEBEMAIL=$DEBEMAIL dch --newversion $FULL_VERSION "Support for selective resample mode"
 rbl_patch $BASE_DIR/mpd_0.25.xx_selective_resample_mode.patch
 EDITOR=/bin/true dpkg-source --commit . selective_resample_mode.patch
+rbl_patch $BASE_DIR/mpd_0.25.xx_keep_trailing_slash.patch
+EDITOR=/bin/true dpkg-source --commit . keep_trailing_slash.patch
 
 # prevent using the pkgbuild repo for VCS_TAG
 export GIT_DIR=`pwd`
