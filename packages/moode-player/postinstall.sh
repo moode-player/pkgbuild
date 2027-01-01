@@ -949,7 +949,16 @@ function on_upgrade() {
 	# Introduced in r1040
 	dpkg --compare-versions $VERSION lt "10.4.0-1moode1"
 	if [ $? -eq 0 ]; then
-		echo "There are no postinstall updates for 10.4.0"
+		echo "Apply postinstall updates for 10.4.0"
+		# Remove old file (renamed to mqtt_bridge.py)
+		if [ -f '/var/www/daemon/mqtt-bridge.py' ]; then
+			rm /var/www/daemon/mqtt-bridge.py
+		fi
+		# Add format line to mpd.conf for Multiroom sender
+		RESULT=$(sqlite3 $SQLDB "SELECT value FROM cfg_system WHERE param = 'multiroom_tx'")
+		if [ "$VALUE" = "On" ]; then
+			sed -i 's/^close_on_pause.*/&\nformat "48000:16:2"/' /etc/mpd.conf
+		fi
 	fi
 
 	# --------------------------------------------------------------------------
