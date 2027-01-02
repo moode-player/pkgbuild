@@ -955,7 +955,7 @@ function on_upgrade() {
 			rm /var/www/daemon/mqtt-bridge.py
 		fi
 		# Add format line to mpd.conf for Multiroom sender
-		RESULT=$(sqlite3 $SQLDB "SELECT value FROM cfg_system WHERE param = 'multiroom_tx'")
+		VALUE=$(sqlite3 $SQLDB "SELECT value FROM cfg_system WHERE param = 'multiroom_tx'")
 		if [ "$VALUE" = "On" ]; then
 			sed -i 's/^close_on_pause.*/&\nformat "48000:16:2"/' /etc/mpd.conf
 		fi
